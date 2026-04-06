@@ -1,0 +1,46 @@
+# ASP.NET Core (.NET Framework)
+# Build and test ASP.NET Core projects targeting the full .NET Framework.
+# Add steps that publish symbols, save build artifacts, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/dotnet-core
+
+trigger:
+- main
+
+pool:
+  name: 'Default'
+
+variables:
+  buildConfiguration: 'Release'
+  projectPath: '**/*.csproj'
+
+steps:
+- task: DotNetCoreCLI@2
+  displayName: 'Step 1: Restore NuGet Packages'
+  inputs:
+    command: 'restore'
+    projects: '$(projectPath)'
+
+
+- task: DotNetCoreCLI@2
+  displayName: 'Step 2: Build Project'
+  inputs:
+    command: 'build'
+    projects: '$(projectPath)'
+    arguments: '--configuration $(buildConfiguration)'
+
+
+- task: DotNetCoreCLI@2
+  displayName: 'Step 3: Publish Application'
+  inputs:
+    command: 'publish'
+    publishWebProjects: true  
+    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+    zipAfterPublish: true     
+
+
+- task: PublishBuildArtifacts@1
+  displayName: 'Step 4: Upload Artifact to Azure'
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'drop'
+    publishLocation: 'Container'
